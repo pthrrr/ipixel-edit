@@ -1,0 +1,18 @@
+# Dependencies and virtual environments
+.venv/
+node_modules/
+
+# Generated Python and browser-test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+playwright-report/
+test-results/
+coverage/
+
+# Local configuration and operating-system files
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log

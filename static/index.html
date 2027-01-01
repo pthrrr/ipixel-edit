@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mistral Vibe">
+  <meta name="theme-color" content="#151815">
+  <meta name="description" content="Draw, preview, and send pixel art to an iPixels LED matrix.">
+  <title>iPixel Studio — LED panel drawing</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/gif-player.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="i-logo" viewBox="0 0 32 32">
+        <rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/>
+        <rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/>
+        <rect x="22" y="2" width="8" height="8" rx="2" fill="currentColor"/>
+        <rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor"/>
+        <rect x="22" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/>
+        <rect x="2" y="22" width="8" height="8" rx="2" fill="currentColor"/>
+        <rect x="12" y="22" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/>
+        <rect x="22" y="22" width="8" height="8" rx="2" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m14.5 5.5 4 4M4 20l3.5-.7L19 7.8a1.4 1.4 0 0 0 0-2L18.2 4a1.4 1.4 0 0 0-2 0L4.7 15.5 4 20Z"/></symbol>
+      <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m14.5 4.5 5 5a2 2 0 0 1 0 2.8l-7.2 7.2H7l-3.5-3.5a2 2 0 0 1 0-2.8l8.2-8.7a2 2 0 0 1 2.8 0Z"/><path d="m8 9 7 7M12.3 19.5H21"/></symbol>
+      <symbol id="i-line" viewBox="0 0 24 24"><path d="M5 19 19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></symbol>
+      <symbol id="i-rectangle" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1"/></symbol>
+      <symbol id="i-fill" viewBox="0 0 24 24"><path d="m8.5 3.5 9 9-7.8 7.8a2 2 0 0 1-2.8 0l-4.2-4.2a2 2 0 0 1 0-2.8l5.8-9.8Z"/><path d="M4 12h12M19 15s-2 2.2-2 3.5a2 2 0 0 0 4 0C21 17.2 19 15 19 15Z"/></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="m9 7-5 5 5 5M5 12h8a6 6 0 0 1 6 6"/></symbol>
+      <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5m4-5h-8a6 6 0 0 0-6 6"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l3-.5L19 7.5a2.1 2.1 0 0 0-3-3L4 16.5 4 20Z"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="m3 11 17-8-7 18-3-7-7-3Z"/><path d="m10 14 5-5"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.5"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></symbol>
+      <symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9a14 14 0 0 1 18 0M6 13a9 9 0 0 1 12 0m-9 4a4 4 0 0 1 6 0"/><circle cx="12" cy="20" r=".8" fill="currentColor"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5m0 3v.2"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></symbol>
+      <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4m-7-3 4 3-4 3V9Z"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="app-header">
+    <a class="brand" href="/" aria-label="iPixel Studio home">
+      <span class="brand-mark"><svg class="icon"><use href="#i-logo"/></svg></span>
+      <span class="brand-name">iPixel <strong>Studio</strong></span>
+    </a>
+    <div class="document-meta" aria-label="Current document">
+      <span>WORKSPACE</span>
+      <strong>Untitled artwork</strong>
+    </div>
+    <div class="header-actions">
+      <button class="button button-quiet" id="preview-button" type="button" aria-pressed="false">
+        <svg class="icon"><use href="#i-eye"/></svg><span>Preview</span>
+      </button>
+      <button class="button button-secondary header-gif-preview" id="start-gif-preview-header-button" type="button" aria-label="Start all assigned GIFs" hidden>
+        <svg class="icon"><use href="#i-play"/></svg><span>Start GIFs</span>
+      </button>
+      <button class="button button-secondary header-export" id="export-button" type="button">
+        <svg class="icon"><use href="#i-download"/></svg><span>Export PNG</span>
+      </button>
+      <button class="button button-primary" id="send-button" type="button">
+        <svg class="icon"><use href="#i-send"/></svg><span>Send to panel</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="studio-layout">
+    <aside class="tool-rail" aria-label="Drawing tools">
+      <div class="tool-group">
+        <button class="tool-button active" type="button" data-tool="pencil" aria-label="Pencil" aria-pressed="true" aria-keyshortcuts="b" data-tooltip="Pencil · B">
+          <svg class="icon"><use href="#i-pencil"/></svg><span class="tool-key">B</span>
+        </button>
+        <button class="tool-button" type="button" data-tool="eraser" aria-label="Eraser" aria-pressed="false" aria-keyshortcuts="e" data-tooltip="Eraser · E">
+          <svg class="icon"><use href="#i-eraser"/></svg><span class="tool-key">E</span>
+        </button>
+        <button class="tool-button" type="button" data-tool="line" aria-label="Line" aria-pressed="false" aria-keyshortcuts="l" data-tooltip="Line · L">
+          <svg class="icon"><use href="#i-line"/></svg><span class="tool-key">L</span>
+        </button>
+        <button class="tool-button" type="button" data-tool="rectangle" aria-label="Rectangle" aria-pressed="false" aria-keyshortcuts="r" data-tooltip="Rectangle · R">
+          <svg class="icon"><use href="#i-rectangle"/></svg><span class="tool-key">R</span>
+        </button>
+        <button class="tool-button" type="button" data-tool="fill" aria-label="Fill area" aria-pressed="false" aria-keyshortcuts="g" data-tooltip="Fill area · G">
+          <svg class="icon"><use href="#i-fill"/></svg><span class="tool-key">G</span>
+        </button>
+      </div>
+      <div class="tool-separator"></div>
+      <div class="tool-group">
+        <button class="tool-button" id="undo-button" type="button" aria-label="Undo" data-tooltip="Undo · Ctrl Z" disabled>
+          <svg class="icon"><use href="#i-undo"/></svg>
+        </button>
+        <button class="tool-button" id="redo-button" type="button" aria-label="Redo" data-tooltip="Redo · Ctrl Shift Z" disabled>
+          <svg class="icon"><use href="#i-redo"/></svg>
+        </button>
+      </div>
+      <div class="tool-spacer"></div>
+      <button class="tool-button danger-hover" id="clear-button" type="button" aria-label="Clear canvas" data-tooltip="Clear canvas">
+        <svg class="icon"><use href="#i-trash"/></svg>
+      </button>
+    </aside>
+
+    <main class="workspace" id="workspace">
+      <div class="workspace-heading">
+        <div>
+          <span class="eyebrow">LIVE CANVAS</span>
+          <h1>Panel canvas</h1>
+          <p>Draw directly on the LEDs. Every pixel is visible before you send.</p>
+        </div>
+        <span class="local-badge"><span class="status-dot"></span> Local preview</span>
+      </div>
+
+      <div class="preview-banner" id="preview-banner" hidden>
+        <svg class="icon"><use href="#i-eye"/></svg>
+        <span id="preview-banner-title">Preview mode</span>
+        <span class="preview-banner-note" id="preview-banner-note">Nothing has been uploaded</span>
+        <button class="button button-quiet button-small" id="stop-preview-button" type="button"><svg class="icon"><use href="#i-stop"/></svg>Stop</button>
+      </div>
+
+      <div class="canvas-scroll">
+        <div class="panel-shell" id="panel-shell">
+          <div class="panel-hardware-top">
+            <span class="hardware-brand">iPIXEL</span>
+            <span id="hardware-size">64 × 16</span>
+            <span class="hardware-light" aria-hidden="true"></span>
+          </div>
+          <div class="led-viewport" id="led-viewport">
+            <canvas id="panel-canvas" width="64" height="16" aria-label="Interactive 64 by 16 LED panel. Choose a tool and draw with a mouse or touch."></canvas>
+            <div class="canvas-hint" id="canvas-hint" aria-hidden="true">
+              <svg class="icon"><use href="#i-pencil"/></svg>
+              <span>Pick a color and draw something</span>
+            </div>
+          </div>
+          <div class="panel-hardware-bottom">
+            <span id="panel-type-label">TYPE 0x83</span>
+            <span>RGB LED MATRIX</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="workspace-footer">
+        <p class="canvas-help"><svg class="icon"><use href="#i-info"/></svg><span id="canvas-help-text">Click and drag to draw. Right-click erases.</span></p>
+        <label class="grid-toggle" for="grid-toggle">
+          <input id="grid-toggle" type="checkbox" checked>
+          <svg class="icon"><use href="#i-grid"/></svg><span>LED grid</span>
+        </label>
+      </div>
+    </main>
+
+    <aside class="inspector" aria-label="Panel and color settings">
+      <section class="inspector-section">
+        <div class="section-heading">
+          <h2>Panel</h2>
+          <span class="section-badge" id="resolution-badge">64 × 16</span>
+        </div>
+        <label class="field-label" for="panel-preset">Panel model</label>
+        <div class="select-wrap">
+          <select id="panel-preset">
+            <option value="131:64:16">64 × 16 · Type 0x83</option>
+          </select>
+        </div>
+        <div class="dimension-row">
+          <label class="field-label" for="panel-width">Width
+            <span class="input-suffix"><input id="panel-width" type="number" min="1" max="640" value="64" inputmode="numeric"><span>px</span></span>
+          </label>
+          <span class="dimension-times">×</span>
+          <label class="field-label" for="panel-height">Height
+            <span class="input-suffix"><input id="panel-height" type="number" min="1" max="640" value="16" inputmode="numeric"><span>px</span></span>
+          </label>
+        </div>
+        <p class="field-help" id="panel-help">Using a detected panel profile. Custom sizes are verified on upload.</p>
+      </section>
+
+      <section class="inspector-section wall-section">
+        <div class="section-heading">
+          <h2>Wall layout</h2>
+          <span class="section-badge" id="wall-count">1 panel</span>
+        </div>
+        <div class="wall-layout-control" aria-label="Add or remove wall panels">
+          <span></span>
+          <div class="wall-direction">
+            <button type="button" data-wall-action="remove-top" aria-label="Remove top row">−</button>
+            <span>Top</span>
+            <button type="button" data-wall-action="add-top" aria-label="Add row above">+</button>
+          </div>
+          <span></span>
+          <div class="wall-direction">
+            <button type="button" data-wall-action="remove-left" aria-label="Remove left column">−</button>
+            <span>Left</span>
+            <button type="button" data-wall-action="add-left" aria-label="Add column to the left">+</button>
+          </div>
+          <div class="wall-layout-center"><strong id="wall-grid-size">1 × 1</strong><span>COLS × ROWS</span></div>
+          <div class="wall-direction">
+            <button type="button" data-wall-action="remove-right" aria-label="Remove right column">−</button>
+            <span>Right</span>
+            <button type="button" data-wall-action="add-right" aria-label="Add column to the right">+</button>
+          </div>
+          <span></span>
+          <div class="wall-direction">
+            <button type="button" data-wall-action="remove-bottom" aria-label="Remove bottom row">−</button>
+            <span>Bottom</span>
+            <button type="button" data-wall-action="add-bottom" aria-label="Add row below">+</button>
+          </div>
+          <span></span>
+        </div>
+        <p class="field-help" id="wall-summary">1 panel · 64 × 16 total. New panels start black.</p>
+      </section>
+
+      <section class="inspector-section gif-section">
+        <div class="section-heading">
+          <h2>GIF wall</h2>
+          <span class="section-badge" id="gif-assignment-count">0 / 1 loaded</span>
+        </div>
+        <input id="gif-file-input" type="file" accept=".gif,image/gif" hidden>
+        <button class="button button-secondary button-full" id="gif-select-mode-button" type="button" aria-pressed="false">
+          <svg class="icon"><use href="#i-grid"/></svg><span id="gif-select-mode-label">Select on canvas</span>
+        </button>
+        <p class="field-help" id="gif-selection-help">Selected <strong id="gif-selected-panel">P1</strong>. Use Select on canvas or the panel list below.</p>
+        <button class="button button-secondary button-full gif-load-button" id="open-gif-button" type="button">
+          <svg class="icon"><use href="#i-film"/></svg><span id="open-gif-button-label">Load GIF for P1…</span>
+        </button>
+        <div class="gif-asset-picker" id="gif-asset-picker">
+          <label class="field-label" id="gif-asset-label" for="gif-asset-select">New Year assets · P1</label>
+          <div class="select-wrap">
+            <select id="gif-asset-select"><option value="">Loading assets…</option></select>
+          </div>
+        </div>
+        <p class="field-help" id="gif-picker-help">Closing the dialog keeps the assignment. Select another panel and repeat; nothing uploads.</p>
+        <div class="gif-current-file" id="gif-current-file" hidden>
+          <div><strong id="gif-current-name"></strong><span id="gif-current-meta"></span></div>
+          <div class="gif-current-actions">
+            <button class="button button-quiet" id="reopen-gif-button" type="button">Preview</button>
+            <button class="button button-secondary" id="upload-gif-button" type="button">Upload…</button>
+            <button class="button button-quiet" id="remove-gif-button" type="button">Remove</button>
+          </div>
+        </div>
+        <div class="gif-assignment-list" id="gif-assignment-list" role="group" aria-label="GIF assignments by panel"></div>
+        <button class="button button-quiet button-full gif-clear-history-button" id="clear-gif-history-button" type="button" title="Clear all undo/redo entries and release older GIF players. Current work is kept." hidden>Clear undo history</button>
+        <button class="button button-primary button-full gif-start-button" id="start-gif-preview-button" type="button" disabled>
+          <svg class="icon"><use href="#i-play"/></svg><span>Start all GIFs</span>
+        </button>
+      </section>
+
+      <section class="inspector-section">
+        <div class="section-heading">
+          <h2>Ink color</h2>
+          <output class="color-value" id="color-value" for="color-picker">#C7F464</output>
+        </div>
+        <div class="color-editor">
+          <label class="color-well" for="color-picker" aria-label="Choose a custom color">
+            <input id="color-picker" type="color" value="#c7f464">
+          </label>
+          <input class="hex-input" id="color-hex" type="text" value="#C7F464" maxlength="7" spellcheck="false" aria-label="Hex color">
+        </div>
+        <div class="swatches" aria-label="Color presets">
+          <button type="button" class="swatch active" data-color="#C7F464" style="--swatch:#C7F464" aria-label="Lime" aria-pressed="true"></button>
+          <button type="button" class="swatch" data-color="#F4F7EE" style="--swatch:#F4F7EE" aria-label="White" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="#FF5A5F" style="--swatch:#FF5A5F" aria-label="Red" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="#FF9F43" style="--swatch:#FF9F43" aria-label="Orange" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="#FFE066" style="--swatch:#FFE066" aria-label="Yellow" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="#39D98A" style="--swatch:#39D98A" aria-label="Green" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="#45C8FF" style="--swatch:#45C8FF" aria-label="Cyan" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="#7587FF" style="--swatch:#7587FF" aria-label="Blue" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="#D668FF" style="--swatch:#D668FF" aria-label="Purple" aria-pressed="false"></button>
+        </div>
+        <div class="range-heading">
+          <label class="field-label" for="brightness">Preview brightness</label>
+          <output id="brightness-value" for="brightness">85%</output>
+        </div>
+        <input class="brightness-range" id="brightness" type="range" min="10" max="100" value="85">
+        <p class="field-help">Simulates LED brightness only; exported colors stay unchanged.</p>
+      </section>
+
+      <section class="inspector-section output-section">
+        <h2>Output</h2>
+        <dl class="output-list">
+          <div><dt>Resolution</dt><dd id="output-resolution">64 × 16 px</dd></div>
+          <div><dt>Format</dt><dd>PNG · RGB</dd></div>
+          <div><dt>Layout</dt><dd id="output-layout">1 panel</dd></div>
+          <div><dt>Panel</dt><dd id="output-panel">Not connected</dd></div>
+        </dl>
+        <button class="button button-secondary button-full" id="export-button-secondary" type="button">
+          <svg class="icon"><use href="#i-download"/></svg>Download PNG
+        </button>
+      </section>
+
+      <div class="safety-note">
+        <svg class="icon"><use href="#i-shield"/></svg>
+        <p><strong>Nothing sends automatically.</strong><br>Review and confirm every upload.<br><span class="vibe-credit">Whole app powered by Mistral Vibe.</span></p>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="status-bar">
+    <div class="status-message-wrap"><span class="status-dot" id="status-dot"></span><span id="status-message" role="status" aria-live="polite">Ready to draw</span></div>
+    <div class="status-details"><span id="cursor-position">—</span><span>·</span><span id="pixel-count">1,024 LEDs</span></div>
+  </footer>
+
+  <dialog class="upload-dialog" id="upload-dialog" aria-labelledby="upload-title">
+    <form id="upload-form">
+      <div class="dialog-header">
+        <div>
+          <span class="eyebrow">FINAL CHECK</span>
+          <h2 id="upload-title">Send to your iPixel</h2>
+        </div>
+        <button class="icon-button" id="close-upload" type="button" aria-label="Close upload dialog"><svg class="icon"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="dialog-body">
+        <div class="upload-summary">
+          <canvas id="upload-preview" width="64" height="16" aria-label="Artwork upload preview"></canvas>
+          <div><strong id="upload-size">64 × 16 pixels</strong><span id="upload-panel-type">Panel type 0x83</span></div>
+          <span class="summary-badge">PNG</span>
+        </div>
+
+        <fieldset class="form-section">
+          <legend><span>1</span> Connection</legend>
+          <div class="segmented-control" role="group" aria-label="Connection type">
+            <button class="segment active" id="ble-tab" type="button" data-transport="ble" aria-pressed="true"><svg class="icon"><use href="#i-bluetooth"/></svg>Bluetooth</button>
+            <button class="segment" id="wifi-tab" type="button" data-transport="wifi" aria-pressed="false"><svg class="icon"><use href="#i-wifi"/></svg>WiFi</button>
+          </div>
+          <div class="wall-connections" id="wall-connections" hidden>
+            <div class="connection-picker-heading">
+              <span class="field-label">Panel connections</span>
+              <span id="connection-selection-label">Panel 1 · top-left</span>
+            </div>
+            <div class="connection-panel-grid" id="connection-panel-grid" role="group" aria-label="Choose a panel to connect"></div>
+            <p class="field-help" id="connection-help">Assign each numbered panel. Numbers run left to right, top to bottom.</p>
+          </div>
+          <div id="ble-fields" class="connection-fields">
+            <label class="field-label" for="ble-address" id="ble-address-label">Panel address</label>
+            <div class="input-action">
+              <input id="ble-address" type="text" placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off" spellcheck="false">
+              <button class="button button-secondary" id="scan-button" type="button">Scan</button>
+            </div>
+            <p class="field-help">The phone app must be disconnected. You can also run <code>ipixel.py scan</code>.</p>
+            <label class="field-label" for="scan-results" id="scan-results-label" hidden>Discovered panels</label>
+            <div class="select-wrap"><select id="scan-results" hidden><option value="">Choose a discovered panel</option></select></div>
+          </div>
+          <div id="wifi-fields" class="connection-fields" hidden>
+            <div class="wifi-row">
+              <label class="field-label" for="wifi-host"><span id="wifi-host-label">Host</span>
+                <input id="wifi-host" type="text" value="192.168.4.1" autocomplete="off" spellcheck="false">
+              </label>
+              <label class="field-label port-field" for="wifi-port">Port
+                <input id="wifi-port" type="number" value="80" min="1" max="65535" inputmode="numeric">
+              </label>
+            </div>
+            <p class="field-help">Join the panel’s <code>LED_WIFI_*</code> network before connecting.</p>
+          </div>
+          <details class="advanced-settings">
+            <summary>Advanced settings</summary>
+            <label class="field-label" for="panel-password">Panel password <span class="optional">optional · applied to every panel</span></label>
+            <input id="panel-password" type="password" inputmode="numeric" pattern="[0-9]{4}([0-9]{2})?" maxlength="6" autocomplete="off" placeholder="4 or 6 digits">
+          </details>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend><span>2</span> Destination</legend>
+          <label class="radio-card">
+            <input type="radio" name="destination" value="preview" checked>
+            <span class="radio-indicator"></span>
+            <span><strong>Show without saving</strong><small>Uses preview slot 101. Your saved slots stay untouched.</small></span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="destination" value="save">
+            <span class="radio-indicator"></span>
+            <span><strong>Save to a slot</strong><small>Write the artwork tiles to the same slot on every panel. Nothing else is erased.</small></span>
+          </label>
+          <label class="field-label slot-field" id="slot-field" for="slot-number" hidden>Slot number
+            <input id="slot-number" type="number" value="1" min="1" max="255" inputmode="numeric" disabled>
+          </label>
+        </fieldset>
+
+        <div class="upload-feedback" id="upload-feedback" role="status" aria-live="polite" hidden></div>
+      </div>
+      <div class="dialog-footer">
+        <p><svg class="icon"><use href="#i-shield"/></svg>Each tile is verified before that panel is updated.</p>
+        <div class="dialog-actions">
+          <button class="button button-quiet" id="cancel-upload" type="button">Cancel</button>
+          <button class="button button-primary" id="confirm-upload" type="submit"><svg class="icon"><use href="#i-send"/></svg><span>Send to panel</span></button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="upload-dialog gif-dialog" id="gif-dialog" aria-labelledby="gif-dialog-title">
+    <div class="gif-preview-content">
+      <div class="dialog-header">
+        <div>
+          <span class="eyebrow">LOCAL GIF EDITOR · NOTHING UPLOADED</span>
+          <h2 id="gif-dialog-title">GIF for P1</h2>
+        </div>
+        <button class="icon-button" id="close-gif" type="button" aria-label="Close GIF preview"><svg class="icon"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="dialog-body" id="gif-dialog-body">
+        <div class="gif-preview-stage" id="gif-preview-stage">
+          <div class="gif-preview-shell" id="gif-preview-shell">
+            <div class="panel-hardware-top"><span class="hardware-brand">iPIXEL</span><span id="gif-preview-target">P1 · LOCAL</span><span class="hardware-light"></span></div>
+            <div class="gif-preview-viewport" id="gif-preview-viewport">
+              <img id="gif-preview-image" alt="Local GIF animation assigned to the selected panel; no physical panel connected">
+              <span class="gif-preview-badge" id="gif-preview-badge">Assigned to P1 · not uploaded</span>
+            </div>
+            <div class="panel-hardware-bottom"><span id="gif-preview-size">Native GIF size</span><span>LOCAL GIF</span></div>
+          </div>
+        </div>
+        <div class="gif-dialog-file">
+          <strong id="gif-dialog-file-name">animation.gif</strong>
+          <span id="gif-dialog-file-meta">Native dimensions</span>
+        </div>
+        <div class="preview-local-note"><svg class="icon"><use href="#i-eye"/></svg><span>Closing keeps this GIF assigned to the selected panel for the local wall preview. No physical panel is contacted.</span></div>
+      </div>
+      <div class="dialog-footer">
+        <p><svg class="icon"><use href="#i-shield"/></svg>Close, select another panel, and repeat</p>
+        <div class="dialog-actions">
+          <button class="button button-quiet" id="cancel-gif" type="button">Done</button>
+          <button class="button button-primary" id="open-gif-upload-button" type="button"><svg class="icon"><use href="#i-send"/></svg><span>Upload to panel…</span></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="upload-dialog gif-dialog gif-upload-dialog" id="gif-upload-dialog" aria-labelledby="gif-upload-title">
+    <form id="gif-form">
+      <div class="dialog-header">
+        <div>
+          <span class="eyebrow">PHYSICAL PANEL</span>
+          <h2 id="gif-upload-title">Upload GIF to panel</h2>
+        </div>
+        <button class="icon-button" id="close-gif-upload" type="button" aria-label="Close GIF upload dialog"><svg class="icon"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="dialog-body" id="gif-upload-dialog-body">
+        <div class="gif-dialog-file">
+          <strong id="gif-upload-file-name">animation.gif</strong>
+          <span id="gif-upload-file-meta">Native dimensions</span>
+        </div>
+        <div class="upload-feedback error" id="gif-dimension-warning" role="alert" hidden></div>
+
+        <fieldset class="form-section">
+          <legend><span>1</span> Target panel</legend>
+          <label class="field-label" for="gif-target-panel">Display on</label>
+          <div class="select-wrap"><select id="gif-target-panel"></select></div>
+          <p class="field-help" id="gif-target-help">The GIF must match this panel’s native resolution.</p>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend><span>2</span> Connection</legend>
+          <div class="gif-form-grid">
+            <label class="field-label" for="gif-transport">Transport
+              <select id="gif-transport"><option value="ble">Bluetooth</option><option value="wifi">WiFi</option></select>
+            </label>
+            <label class="field-label" for="gif-panel-password">Password <span class="optional">optional</span>
+              <input id="gif-panel-password" type="password" inputmode="numeric" pattern="[0-9]{4}([0-9]{2})?" maxlength="6" autocomplete="off" placeholder="4 or 6 digits">
+            </label>
+          </div>
+          <div id="gif-ble-fields" class="connection-fields">
+            <label class="field-label" for="gif-ble-address" id="gif-ble-address-label">Panel address</label>
+            <div class="input-action">
+              <input id="gif-ble-address" type="text" placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off" spellcheck="false" required>
+              <button class="button button-secondary" id="gif-scan-button" type="button">Scan</button>
+            </div>
+            <p class="field-help">The phone app must be disconnected. Scan assigns the result to the selected target.</p>
+            <label class="field-label" for="gif-scan-results" id="gif-scan-results-label" hidden>Discovered panels</label>
+            <div class="select-wrap"><select id="gif-scan-results" hidden><option value="">Choose a discovered panel</option></select></div>
+          </div>
+          <div id="gif-wifi-fields" class="connection-fields" hidden>
+            <div class="wifi-row">
+              <label class="field-label" for="gif-wifi-host">Host<input id="gif-wifi-host" type="text" value="192.168.4.1" autocomplete="off" spellcheck="false"></label>
+              <label class="field-label port-field" for="gif-wifi-port">Port<input id="gif-wifi-port" type="number" value="80" min="1" max="65535" inputmode="numeric"></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend><span>3</span> Destination</legend>
+          <div class="gif-form-grid">
+            <label class="field-label" for="gif-mode">Mode
+              <select id="gif-mode"><option value="preview">Show without saving · slot 101</option><option value="save">Save to a slot</option></select>
+            </label>
+            <label class="field-label" id="gif-slot-field" for="gif-slot-number" hidden>Slot number
+              <input id="gif-slot-number" type="number" value="1" min="1" max="255" inputmode="numeric" disabled>
+            </label>
+          </div>
+        </fieldset>
+        <div class="upload-feedback" id="gif-upload-feedback" role="status" aria-live="polite" hidden></div>
+      </div>
+      <div class="dialog-footer">
+        <p><svg class="icon"><use href="#i-shield"/></svg>Original GIF bytes · no re-encoding</p>
+        <div class="dialog-actions">
+          <button class="button button-quiet" id="cancel-gif-upload" type="button">Cancel</button>
+          <button class="button button-primary" id="confirm-gif" type="submit"><svg class="icon"><use href="#i-send"/></svg><span>Display on panel</span></button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

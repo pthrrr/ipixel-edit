@@ -1,0 +1,18 @@
+{
+  "name": "ipixel-studio",
+  "private": true,
+  "author": "Mistral Vibe",
+  "license": "MIT",
+  "description": "Local LED wall drawing and synchronized GIF preview editor for iPixel panels, powered by Mistral Vibe.",
+  "scripts": {
+    "test:browser": "npm run test:browser:single && npm run test:browser:wall && npm run test:browser:gif && npm run test:browser:gif:wall && npm run test:browser:responsive",
+    "test:browser:single": "python3 tests/run_browser.py browser-single.cjs",
+    "test:browser:wall": "python3 tests/run_browser.py browser-wall.cjs",
+    "test:browser:gif": "python3 tests/run_browser.py browser-gif.cjs",
+    "test:browser:gif:wall": "python3 tests/run_browser.py browser-gif-wall.cjs",
+    "test:browser:responsive": "python3 tests/run_browser.py browser-responsive.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
