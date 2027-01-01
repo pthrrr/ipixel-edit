@@ -305,17 +305,19 @@ class PanelControllerTests(unittest.TestCase):
         self.assertEqual(self.protocol.make_calls, 0)
 
     def test_new_year_assets_and_path_containment(self):
-        root = CONTROL / "assets" / "new-year"
-        if not root.is_dir():
-            self.skipTest("New Year assets are not installed")
+        root = ROOT / "assets" / "new-year"
+        self.assertTrue(root.is_dir())
         assets = self.controller.gif_assets()
         by_name = {asset["name"]: asset for asset in assets}
-        self.assertIn("2027-left.gif", by_name)
-        tile = by_name["2027-left.gif"]
+        self.assertEqual(set(by_name), {
+            "2027-top.gif", "2027-center.gif", "2027-bottom.gif", "2027.gif", "2027-wall.gif",
+        })
+        self.assertIn("2027-top.gif", by_name)
+        tile = by_name["2027-top.gif"]
         self.assertEqual((tile["width"], tile["height"]), (64, 16))
         self.assertGreater(tile["frames"], 1)
         self.assertGreater(tile["durationMs"], 0)
-        self.assertTrue(self.controller.gif_asset("2027-left.gif").startswith((b"GIF87a", b"GIF89a")))
+        self.assertTrue(self.controller.gif_asset("2027-top.gif").startswith((b"GIF87a", b"GIF89a")))
         with self.assertRaises(server.ValidationError):
             self.controller.gif_asset("../PROTOCOL.md")
         with self.assertRaises(FileNotFoundError):
@@ -362,7 +364,7 @@ class FakeHttpController:
 
     def gif_assets(self):
         return [{
-            "name": "2027-left.gif",
+            "name": "2027-top.gif",
             "size": 123,
             "width": 64,
             "height": 16,
@@ -375,7 +377,7 @@ class FakeHttpController:
     def gif_asset(self, name):
         if name == "missing.gif":
             raise FileNotFoundError(name)
-        if name != "2027-left.gif":
+        if name != "2027-top.gif":
             raise server.ValidationError("invalid GIF asset name")
         return b"GIF89a-test"
 
@@ -454,8 +456,8 @@ class HttpTests(unittest.TestCase):
     def test_gif_asset_list_and_download(self):
         status, _, body = self.request("GET", "/api/gifs")
         self.assertEqual(status, 200)
-        self.assertEqual(json.loads(body)["gifs"][0]["name"], "2027-left.gif")
-        status, content_type, body = self.request("GET", "/api/gif-asset?name=2027-left.gif")
+        self.assertEqual(json.loads(body)["gifs"][0]["name"], "2027-top.gif")
+        status, content_type, body = self.request("GET", "/api/gif-asset?name=2027-top.gif")
         self.assertEqual(status, 200)
         self.assertEqual(content_type, "image/gif")
         self.assertTrue(body.startswith(b"GIF89a"))

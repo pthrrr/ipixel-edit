@@ -6,12 +6,28 @@ through the existing `ipixel-control` protocol implementation.
 
 ## Screenshot
 
-![iPixel Studio editor with a three-panel wall, selected panel, and per-panel GIF assignments](docs/ipixel-studio.gif-wall.png)
+![iPixel Studio editor with a vertical three-panel wall and top, center, and bottom New Year GIF assignments](docs/ipixel-studio.gif-wall.png)
 
 ## Powered by Mistral Vibe
 
 **The whole app was powered by Mistral Vibe** — from design and implementation through testing and
 documentation.
+
+## New Year demo
+
+The complete New Year animation is bundled in `assets/new-year/`. For a vertical three-panel wall,
+click **Bottom +** twice to create a 1×3 layout, then assign the renamed panel tiles as follows:
+
+| Web panel | Physical position | Bundled GIF |
+|---|---|---|
+| P1 | Top | `2027-top.gif` |
+| P2 | Center | `2027-center.gif` |
+| P3 | Bottom | `2027-bottom.gif` |
+
+Close each preview dialog after assigning it, then click **Start all GIFs** for synchronized local
+playback. No physical panel is contacted. `2027.gif` is the combined 64×48 vertical master, and
+`2027-wall.gif` is the 192×16 horizontal master. The panel-tile animation bytes are unchanged; only
+their bundled filenames use vertical position names.
 
 ## Features
 
@@ -32,8 +48,8 @@ documentation.
 - Master RGB PNG export at the full wall resolution; black pixels are opaque and represent off LEDs.
 - A GIF wall editor with canvas panel selection and one persistent assignment per panel. Closing a
   GIF dialog keeps its assignment; the panel list supports revisiting, replacing, or removing it.
-- New Year GIF asset picker plus a native file opener (up to 12 MB), with local animated previews,
-  native-aspect posters, and frame/dimension metadata. No physical panel or connection is used.
+- Bundled New Year GIF demo picker plus a native file opener (up to 12 MB), with local animated
+  previews, native-aspect posters, and frame/dimension metadata. No physical panel or connection is used.
 - Global **Start all GIFs** / **Start GIFs** actions reset every assignment to frame zero and drive
   playback from one shared clock. Stop, Back to editor, or Escape preserves every assignment.
 - A separate, explicit **Upload to panel…** action for physical GIF targeting with the same saved
@@ -134,8 +150,8 @@ Shortcuts are ignored while typing in form fields.
    Canvas selection pauses drawing so clicks choose panels instead of modifying artwork. Choose
    **Done selecting**, press Escape, or pick a drawing tool to resume drawing.
 3. Click **Load GIF for P…** or choose a **New Year assets** file for the selected panel. Assets are
-   read from `ipixel-control/assets/new-year`; native files can be up to 12 MB. The dialog plays the
-   GIF locally. Click **Done** to close it—the assignment is kept.
+   bundled in `assets/new-year`; native files can be up to 12 MB. The dialog plays the GIF locally.
+   Click **Done** to close it—the assignment is kept.
 4. Select the next panel and repeat. The assignment list shows every panel and its filename. Use it
    to revisit an assignment, preview or replace its file, or choose **Remove**. Assignments move
    with their panels when rows or columns are inserted or removed. Loads and removals have separate
@@ -178,10 +194,10 @@ playback contacts a physical panel.
      101).
 
 Physical upload is stricter than local preview: the GIF's dimensions must exactly match the selected
-individual panel. For a 64×16 panel, use files such as `2027-left.gif`, `2027-center.gif`, or
-`2027-right.gif`; wall-sized masters are rejected for that target. The editor does **not** slice a
-master animation across physical panels. Load the appropriate pre-sliced tile onto each panel
-separately.
+individual panel. For the vertical demo on 64×16 panels, upload `2027-top.gif` to P1 (top),
+`2027-center.gif` to P2 (center), and `2027-bottom.gif` to P3 (bottom). Wall-sized masters are
+rejected for an individual-panel target. The editor does **not** slice a master animation across
+physical panels. Load the appropriate pre-sliced tile onto each panel separately.
 
 Before connecting for an upload, the server decodes and validates every frame. It then sends the
 **original GIF bytes** with the protocol's GIF command (`03 00`), preserving palette and frame timing.
@@ -192,7 +208,7 @@ animation on its own. Global **Start GIFs** does not start or synchronize physic
 
 - The app has no accounts, analytics, telemetry, or cloud service. Artwork and GIF assignments stay
   in browser memory until you export them or explicitly upload them.
-- New Year assets are read from the local sibling `ipixel-control` checkout, not downloaded from a
+- The New Year demo is bundled in `assets/new-year` and served locally, not downloaded from a
   third party. Bluetooth addresses, passwords, and discovered-panel responses in the tests are
   synthetic placeholders; no real panel data or credentials are bundled.
 - Local environments, `.env` files, logs, caches, dependencies, and browser-test artifacts are
@@ -227,12 +243,13 @@ panel; no BLE or WiFi device is contacted.
 
 Optional Chromium suites cover the original single-panel workflow, directional wall editing,
 cross-bezel drawing, per-tile resizing, exact tile colors, connection movement, duplicate rejection,
-partial failures, saved slots, real New Year GIF loading, local-only animated preview with no hardware
-requests, native master-GIF aspect ratios, per-panel assignments, canvas panel selection, assignment
-movement, shared-frame global Start/Stop, out-of-order file and asset-fetch cancellation, upload-dialog
-race protection, connection-preserving undo/redo, history cleanup, picker recovery, decoded-size limits,
-unsupported-browser handling, the separate explicit physical upload flow,
-target selection, dimension mismatch rejection, exact GIF upload bytes, and responsive layouts.
+partial failures, saved slots, the bundled vertical New Year demo mapping, real New Year GIF loading,
+local-only animated preview with no hardware requests, native master-GIF aspect ratios, per-panel
+assignments, canvas panel selection, assignment movement, shared-frame global Start/Stop, out-of-order
+file and asset-fetch cancellation, upload-dialog race protection, connection-preserving undo/redo,
+history cleanup, picker recovery, decoded-size limits, unsupported-browser handling, the separate
+explicit physical upload flow, target selection, dimension mismatch rejection, exact GIF upload bytes,
+and responsive layouts.
 Node.js is needed **only for these tests**, not to run the editor:
 
 ```sh
@@ -244,9 +261,8 @@ npm run test:browser
 
 The suites mock panel uploads and write screenshots to `/tmp/ipixel-editor-*.png`. They can also be
 run individually with `npm run test:browser:single`, `test:browser:wall`, `test:browser:gif`,
-`test:browser:gif:wall`, or `test:browser:responsive`. Set `IPIXEL_TEST_PORT` (for example,
-`IPIXEL_TEST_PORT=8766`) if port
-8765 is already running an editor instance.
+`test:browser:gif:wall`, `test:browser:demo`, or `test:browser:responsive`. Set `IPIXEL_TEST_PORT`
+(for example, `IPIXEL_TEST_PORT=8766`) if port 8765 is already running an editor instance.
 
 JavaScript syntax can be checked separately:
 
@@ -264,6 +280,8 @@ sublicensing, and commercial use are permitted with the copyright and license no
 
 ```text
 LICENSE                 MIT License
+assets/new-year/        Bundled vertical/horizontal New Year demo GIFs
+docs/                   README screenshot
 server.py               Standard-library HTTP server and ipixel-control bridge
 static/index.html       Editor, wall controls, artwork and GIF dialogs
 static/styles.css       Responsive LED-studio styling

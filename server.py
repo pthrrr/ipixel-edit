@@ -282,7 +282,7 @@ class PanelController:
         return self._gif_metadata(request.image, (request.width, request.height))
 
     def gif_assets(self) -> list[dict]:
-        root = self.control_path / "assets" / "new-year"
+        root = ROOT / "assets" / "new-year"
         if not root.is_dir():
             return []
         assets = []
@@ -298,7 +298,7 @@ class PanelController:
     def gif_asset(self, name: str) -> bytes:
         if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*\.gif", name):
             raise ValidationError("invalid GIF asset name")
-        root = (self.control_path / "assets" / "new-year").resolve()
+        root = (ROOT / "assets" / "new-year").resolve()
         path = (root / name).resolve()
         if path.parent != root or not path.is_file():
             raise FileNotFoundError(name)

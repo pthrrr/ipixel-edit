@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const BASE_URL = process.env.IPIXEL_TEST_URL || 'http://127.0.0.1:8765/';
-const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year');
+const ASSET_DIR = path.resolve(__dirname, '../assets/new-year');
 
 (async () => {
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
@@ -66,7 +66,7 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     await page.waitForFunction(() => document.querySelector('#gif-asset-select').options.length === 6);
 
     const assetNames = await page.locator('#gif-asset-select option').evaluateAll((options) => options.map((option) => option.value));
-    assert.deepEqual(assetNames.slice(1), ['2027-center.gif', '2027-left.gif', '2027-right.gif', '2027-wall.gif', '2027.gif']);
+    assert.deepEqual(assetNames.slice(1), ['2027-bottom.gif', '2027-center.gif', '2027-top.gif', '2027-wall.gif', '2027.gif']);
     assert.ok((await page.textContent('#gif-asset-select')).includes('840f'));
     assert.equal(await page.locator('#gif-dialog').evaluate((dialog) => dialog.open), false);
     assert.equal(await page.locator('#gif-upload-dialog').evaluate((dialog) => dialog.open), false);
@@ -126,8 +126,8 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
 
     // Asset selection assigns only to the selected local panel: no physical target
     // options, connection fields, hardware validation, or hardware request are needed.
-    await page.selectOption('#gif-asset-select', '2027-left.gif');
-    await waitForPreview('2027-left.gif', 64, 16);
+    await page.selectOption('#gif-asset-select', '2027-top.gif');
+    await waitForPreview('2027-top.gif', 64, 16);
     assert.equal(await page.locator('#gif-target-panel option').count(), 0);
     assert.equal(await page.locator('#gif-dialog form').count(), 0);
     assert.equal(await page.locator('#gif-dialog input, #gif-dialog select').count(), 0);
@@ -252,15 +252,15 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     // Native file selection also opens only the local dialog and assigns just
     // the selected panel; it never inherits a connection or upload action.
     const beforeNativePreview = hardwareCount();
-    await page.setInputFiles('#gif-file-input', `${ASSET_DIR}/2027-right.gif`);
-    await waitForPreview('2027-right.gif', 64, 16);
+    await page.setInputFiles('#gif-file-input', `${ASSET_DIR}/2027-bottom.gif`);
+    await waitForPreview('2027-bottom.gif', 64, 16);
     assert.equal(hardwareCount(), beforeNativePreview);
     assert.equal(await page.locator('#gif-current-file').isVisible(), true);
     assert.ok((await page.textContent('#gif-current-meta')).includes('64 × 16'));
-    assert.equal(await page.textContent('#gif-current-name'), '2027-right.gif');
+    assert.equal(await page.textContent('#gif-current-name'), '2027-bottom.gif');
     await closePreview();
     await page.click('#reopen-gif-button');
-    await waitForPreview('2027-right.gif', 64, 16);
+    await waitForPreview('2027-bottom.gif', 64, 16);
     assert.equal(hardwareCount(), beforeNativePreview);
     await closePreview();
 

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const BASE_URL = process.env.IPIXEL_TEST_URL || 'http://127.0.0.1:8765/';
-const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year');
+const ASSET_DIR = path.resolve(__dirname, '../assets/new-year');
 
 (async () => {
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
@@ -86,7 +86,7 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
 
     // Verify real GIF timing and the browser frame decoder independently.
     const decoder = await page.evaluate(async () => {
-      const response = await fetch('/api/gif-asset?name=2027-left.gif');
+      const response = await fetch('/api/gif-asset?name=2027-top.gif');
       const buffer = await response.arrayBuffer();
       const timeline = window.IPixelGifParseTimeline(buffer);
       const dataUrl = await new Promise((resolve, reject) => {
@@ -131,12 +131,12 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
 
     // Assign three different files through actual canvas panel selection.
     await clickPanel(0);
-    await page.selectOption('#gif-asset-select', '2027-left.gif');
-    await waitForDialog(0, '2027-left.gif');
+    await page.selectOption('#gif-asset-select', '2027-top.gif');
+    await waitForDialog(0, '2027-top.gif');
     assert.equal(await page.textContent('#gif-preview-target'), 'P1 · LOCAL');
     assert.equal(await page.textContent('#gif-assignment-count'), '1 / 3 loaded');
     await closeDialog();
-    assert.equal((await assignmentNames())[0], '2027-left.gif');
+    assert.equal((await assignmentNames())[0], '2027-top.gif');
     assert.equal(await page.getAttribute('#gif-select-mode-button', 'aria-pressed'), 'true', 'closing keeps canvas selection active');
 
     // GIF edits have their own history entries and do not roll back the wall edit.
@@ -145,9 +145,9 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     assert.deepEqual(await assignmentNames(), ['Empty', 'Empty', 'Empty']);
     assert.equal((await page.textContent('#wall-grid-size')).replace(/\s/g, ''), '3×1');
     await page.click('#redo-button');
-    await page.waitForFunction(() => document.querySelector('.gif-assignment-name').textContent === '2027-left.gif');
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', 'Empty', 'Empty']);
-    assert.equal(await page.inputValue('#gif-asset-select'), '2027-left.gif');
+    await page.waitForFunction(() => document.querySelector('.gif-assignment-name').textContent === '2027-top.gif');
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', 'Empty', 'Empty']);
+    assert.equal(await page.inputValue('#gif-asset-select'), '2027-top.gif');
 
     // GIF-only history must not restore stale connections or clear newer ones.
     await page.click('#upload-gif-button');
@@ -155,7 +155,7 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     await page.click('#cancel-gif-upload');
     await page.click('#undo-button');
     await page.click('#redo-button');
-    await page.waitForFunction(() => document.querySelector('.gif-assignment-name').textContent === '2027-left.gif');
+    await page.waitForFunction(() => document.querySelector('.gif-assignment-name').textContent === '2027-top.gif');
     await page.click('#upload-gif-button');
     assert.equal(await page.inputValue('#gif-ble-address'), '00:00:00:00:00:99');
     await page.click('#cancel-gif-upload');
@@ -163,9 +163,9 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     assert.equal(await page.locator('#clear-gif-history-button').isVisible(), false);
     assert.equal(await page.locator('#undo-button').isDisabled(), true);
     assert.equal(await page.locator('#redo-button').isDisabled(), true);
-    assert.equal((await assignmentNames())[0], '2027-left.gif');
+    assert.equal((await assignmentNames())[0], '2027-top.gif');
     await page.keyboard.press('Control+z');
-    assert.equal((await assignmentNames())[0], '2027-left.gif');
+    assert.equal((await assignmentNames())[0], '2027-top.gif');
     assert.equal((await page.textContent('#wall-grid-size')).replace(/\s/g, ''), '3×1');
     await page.click('#upload-gif-button');
     assert.equal(await page.inputValue('#gif-ble-address'), '00:00:00:00:00:99');
@@ -178,11 +178,11 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     await closeDialog();
 
     await clickPanel(2);
-    await page.selectOption('#gif-asset-select', '2027-right.gif');
-    await waitForDialog(2, '2027-right.gif');
+    await page.selectOption('#gif-asset-select', '2027-bottom.gif');
+    await waitForDialog(2, '2027-bottom.gif');
     await closeDialog();
 
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', '2027-center.gif', '2027-right.gif']);
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', '2027-center.gif', '2027-bottom.gif']);
     assert.equal(await page.textContent('#gif-assignment-count'), '3 / 3 loaded');
     assert.equal(await page.locator('#start-gif-preview-button').isEnabled(), true);
     assert.equal(await page.locator('#start-gif-preview-header-button').isVisible(), true);
@@ -190,19 +190,19 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
 
     // Reopening an older panel must use that panel's file, not the last loaded file.
     await page.locator('[data-gif-panel="0"]').click();
-    assert.equal(await page.textContent('#gif-current-name'), '2027-left.gif');
+    assert.equal(await page.textContent('#gif-current-name'), '2027-top.gif');
     await page.click('#reopen-gif-button');
-    await waitForDialog(0, '2027-left.gif');
+    await waitForDialog(0, '2027-top.gif');
     await closeDialog();
 
     // Assignments follow their panels when the wall changes.
     await page.click('[data-wall-action="add-left"]');
     await page.waitForFunction(() => document.querySelectorAll('.gif-assignment').length === 4);
-    assert.deepEqual(await assignmentNames(), ['Empty', '2027-left.gif', '2027-center.gif', '2027-right.gif']);
+    assert.deepEqual(await assignmentNames(), ['Empty', '2027-top.gif', '2027-center.gif', '2027-bottom.gif']);
     assert.equal(await selectedPanel(), 'P2');
     await page.click('[data-wall-action="remove-left"]');
     await page.waitForFunction(() => document.querySelectorAll('.gif-assignment').length === 3);
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', '2027-center.gif', '2027-right.gif']);
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', '2027-center.gif', '2027-bottom.gif']);
     assert.equal(await selectedPanel(), 'P1');
     await page.screenshot({ path: '/tmp/ipixel-editor-gif-wall-editor.png', fullPage: true });
 
@@ -223,7 +223,7 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     await page.keyboard.press('Control+z');
     await page.waitForTimeout(60);
     assert.equal(await page.evaluate(() => document.body.classList.contains('gif-playing')), true);
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', '2027-center.gif', '2027-right.gif']);
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', '2027-center.gif', '2027-bottom.gif']);
     const firstImage = await page.locator('#panel-canvas').screenshot();
     await page.waitForTimeout(350);
     const secondImage = await page.locator('#panel-canvas').screenshot();
@@ -233,7 +233,7 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
 
     await page.click('#stop-preview-button');
     await page.waitForFunction(() => !document.body.classList.contains('previewing'));
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', '2027-center.gif', '2027-right.gif']);
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', '2027-center.gif', '2027-bottom.gif']);
     assert.equal(await frameIndices(), null);
 
     // The sidebar Start and Escape work too, and restarting returns to frame zero.
@@ -244,19 +244,19 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     assert.ok(Number(restarted.split(',')[0]) >= 0 && Number(restarted.split(',')[0]) <= 1, restarted);
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.body.classList.contains('previewing'));
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', '2027-center.gif', '2027-right.gif']);
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', '2027-center.gif', '2027-bottom.gif']);
 
     // Removing one assignment leaves the others available for a smaller global preview.
     await page.locator('[data-gif-panel="1"]').click();
     await page.click('#remove-gif-button');
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', 'Empty', '2027-right.gif']);
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', 'Empty', '2027-bottom.gif']);
     assert.equal(await page.textContent('#gif-assignment-count'), '2 / 3 loaded');
     await page.click('#undo-button');
     await page.waitForFunction(() => document.querySelectorAll('.gif-assignment.has-gif').length === 3);
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', '2027-center.gif', '2027-right.gif']);
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', '2027-center.gif', '2027-bottom.gif']);
     await page.click('#redo-button');
     await page.waitForFunction(() => document.querySelectorAll('.gif-assignment.has-gif').length === 2);
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', 'Empty', '2027-right.gif']);
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', 'Empty', '2027-bottom.gif']);
     await page.click('#start-gif-preview-header-button');
     await waitForSharedPlayback(3);
     await page.waitForFunction(() => {
@@ -304,7 +304,7 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
         return window.__gifOriginalArrayBuffer.call(this);
       };
     });
-    const slowFile = { name: 'slow.gif', mimeType: 'image/gif', buffer: fs.readFileSync(`${ASSET_DIR}/2027-left.gif`) };
+    const slowFile = { name: 'slow.gif', mimeType: 'image/gif', buffer: fs.readFileSync(`${ASSET_DIR}/2027-top.gif`) };
     const fastFile = { name: 'fast.gif', mimeType: 'image/gif', buffer: fs.readFileSync(`${ASSET_DIR}/2027-center.gif`) };
     await page.locator('[data-gif-panel="1"]').click();
     await page.setInputFiles('#gif-file-input', slowFile);
@@ -315,14 +315,14 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     assert.equal((await assignmentNames())[1], 'fast.gif');
     await closeDialog();
     await page.click('#remove-gif-button');
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', 'Empty', '2027-right.gif']);
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', 'Empty', '2027-bottom.gif']);
 
     // Changing panels cancels the pending load instead of assigning it later.
     await page.setInputFiles('#gif-file-input', slowFile);
     await page.locator('[data-gif-panel="0"]').click();
     await page.waitForTimeout(400);
     assert.equal(await page.locator('#gif-dialog').evaluate((dialog) => dialog.open), false);
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', 'Empty', '2027-right.gif']);
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', 'Empty', '2027-bottom.gif']);
 
     // Removing the requested panel invalidates the load; undo restores only the layout.
     await page.locator('[data-gif-panel="2"]').click();
@@ -330,12 +330,12 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     await page.click('[data-wall-action="remove-right"]');
     await page.waitForTimeout(400);
     assert.equal(await page.locator('#gif-dialog').evaluate((dialog) => dialog.open), false);
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', 'Empty']);
-    assert.equal(await page.inputValue('#gif-asset-select'), '2027-left.gif');
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', 'Empty']);
+    assert.equal(await page.inputValue('#gif-asset-select'), '2027-top.gif');
     await page.click('#undo-button');
     await page.waitForFunction(() => document.querySelectorAll('.gif-assignment').length === 3);
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', 'Empty', '2027-right.gif']);
-    assert.equal(await page.inputValue('#gif-asset-select'), '2027-right.gif');
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', 'Empty', '2027-bottom.gif']);
+    assert.equal(await page.inputValue('#gif-asset-select'), '2027-bottom.gif');
 
     // Starting playback also cancels a pending assignment rather than omitting it silently.
     await page.locator('[data-gif-panel="1"]').click();
@@ -344,7 +344,7 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     await waitForSharedPlayback(3);
     await page.waitForTimeout(400);
     assert.equal(await page.locator('#gif-dialog').evaluate((dialog) => dialog.open), false);
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', 'Empty', '2027-right.gif']);
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', 'Empty', '2027-bottom.gif']);
     await page.click('#stop-preview-button');
     await page.waitForFunction(() => !document.body.classList.contains('previewing'));
     await page.evaluate(() => {
@@ -353,7 +353,7 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     });
 
     // Reject excessive logical dimensions before allocating preview canvases.
-    const hugeGif = fs.readFileSync(`${ASSET_DIR}/2027-left.gif`);
+    const hugeGif = fs.readFileSync(`${ASSET_DIR}/2027-top.gif`);
     hugeGif.writeUInt16LE(2001, 6);
     hugeGif.writeUInt16LE(2000, 8);
     await page.setInputFiles('#gif-file-input', { name: 'huge.gif', mimeType: 'image/gif', buffer: hugeGif });
@@ -365,7 +365,7 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
       dialogOpen: document.querySelector('#gif-dialog').open,
     }));
     assert.ok(!hugeFeedback.hidden && hugeFeedback.text.replace(/\D/g, '').includes('4000000'), JSON.stringify(hugeFeedback));
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', 'Empty', '2027-right.gif']);
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', 'Empty', '2027-bottom.gif']);
     assert.equal(await page.locator('#gif-dialog').evaluate((dialog) => dialog.open), false);
     await page.evaluate(() => { document.querySelector('#toast').hidden = true; });
 
@@ -381,7 +381,7 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     await page.locator('[data-gif-panel="0"]').click();
     await page.waitForTimeout(500);
     assert.equal(await page.locator('#gif-dialog').evaluate((dialog) => dialog.open), false);
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', 'Empty', '2027-right.gif']);
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', 'Empty', '2027-bottom.gif']);
     await page.unroute(centerAssetRoute);
 
     // Opening physical Upload invalidates a pending replacement and keeps the
@@ -394,9 +394,9 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     await page.click('#upload-gif-button');
     await page.waitForTimeout(500);
     assert.equal(await page.locator('#gif-upload-dialog').evaluate((dialog) => dialog.open), true);
-    assert.equal(await page.textContent('#gif-upload-file-name'), '2027-left.gif');
+    assert.equal(await page.textContent('#gif-upload-file-name'), '2027-top.gif');
     assert.equal(await page.locator('#gif-dialog').evaluate((dialog) => dialog.open), false);
-    assert.equal((await assignmentNames())[0], '2027-left.gif');
+    assert.equal((await assignmentNames())[0], '2027-top.gif');
     await page.click('#cancel-gif-upload');
     await page.unroute(centerAssetRoute);
 
@@ -407,8 +407,8 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     await page.selectOption('#gif-asset-select', '2027-center.gif');
     await page.waitForFunction(() => !document.querySelector('#toast').hidden
       && document.querySelector('#toast').textContent.includes('not a GIF87a'));
-    assert.equal(await page.inputValue('#gif-asset-select'), '2027-left.gif');
-    assert.equal(await page.textContent('#gif-current-name'), '2027-left.gif');
+    assert.equal(await page.inputValue('#gif-asset-select'), '2027-top.gif');
+    assert.equal(await page.textContent('#gif-current-name'), '2027-top.gif');
     await page.unroute(centerAssetRoute);
     await page.evaluate(() => { document.querySelector('#toast').hidden = true; });
 
@@ -416,7 +416,7 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     await page.click('#gif-select-mode-button');
     await page.click('[data-tool="pencil"]');
     assert.equal(await page.getAttribute('#gif-select-mode-button', 'aria-pressed'), 'false');
-    assert.deepEqual(await assignmentNames(), ['2027-left.gif', 'Empty', '2027-right.gif']);
+    assert.deepEqual(await assignmentNames(), ['2027-top.gif', 'Empty', '2027-bottom.gif']);
     assert.equal(hardwareRequests.length, 0);
 
     // Without ImageDecoder, multi-panel Start must explain the limitation rather
@@ -436,7 +436,7 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
     await fallback.goto(BASE_URL, { waitUntil: 'networkidle' });
     await fallback.waitForFunction(() => document.querySelector('#gif-asset-select').options.length === 6);
     await fallback.click('[data-wall-action="add-right"]');
-    await fallback.selectOption('#gif-asset-select', '2027-left.gif');
+    await fallback.selectOption('#gif-asset-select', '2027-top.gif');
     await fallback.waitForFunction(() => document.querySelector('#gif-dialog').open);
     await fallback.click('#cancel-gif');
     await fallback.locator('[data-gif-panel="1"]').click();
@@ -450,7 +450,7 @@ const ASSET_DIR = path.resolve(__dirname, '../../ipixel-control/assets/new-year'
       return !toast.hidden && toast.textContent.includes('requires ImageDecoder');
     });
     assert.equal(await fallback.evaluate(() => document.body.classList.contains('gif-playing')), false);
-    assert.deepEqual(await fallback.locator('.gif-assignment-name').allTextContents(), ['2027-left.gif', '2027-center.gif']);
+    assert.deepEqual(await fallback.locator('.gif-assignment-name').allTextContents(), ['2027-top.gif', '2027-center.gif']);
     assert.equal(fallbackHardware.length, 0);
     await fallback.close();
     assert.deepEqual(errors, []);
