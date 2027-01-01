@@ -7,9 +7,9 @@ through the existing `ipixel-control` protocol implementation.
 ## Origin and hardware
 
 This project was inspired and started at the [40th Chaos Communication Congress (40C3)](https://events.ccc.de/congress/2026/).
-The compatible 64×16 panel hardware can be bought at **Action**: [LED Pixel-Display, article 3217438,
-37×9 cm](https://www.action.com/de-ch/p/3217438/led-pixel-display/). Availability and product names
-vary by country and stock.
+The compatible 64×16 panel hardware can be bought at **Action**: [Briloner LED-Zeichentablet,
+article 3226274, 96×369×13 mm](https://www.action.com/de-de/p/3226274/briloner-led-zeichentablet/).
+Availability and product names vary by country and stock.
 
 ## Screenshots and animation
 
