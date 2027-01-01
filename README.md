@@ -11,6 +11,9 @@ The compatible 64×16 panel hardware can be bought at **Action**: [Briloner LED-
 article 3226274, 96×369×13 mm](https://www.action.com/de-de/p/3226274/briloner-led-zeichentablet/).
 Availability and product names vary by country and stock.
 
+**Reference and credit:** [hopfenspace/ipixel-control](https://github.com/hopfenspace/ipixel-control)
+is the original iPixel Control project and protocol reference.
+
 ## Screenshots and animation
 
 ### GIF wall editor
