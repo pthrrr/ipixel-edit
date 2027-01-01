@@ -1,6 +1,6 @@
 # iPixel Studio
 
-A local web editor for [iPixels LED matrices](../ipixel-control). Draw on one panel or a rectangular
+A local web editor for iPixels LED matrices. Draw on one panel or a rectangular
 wall, assign and play GIFs across the wall, export artwork, or explicitly upload images and GIFs
 through the existing `ipixel-control` protocol implementation.
 
