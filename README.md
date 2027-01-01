@@ -4,9 +4,19 @@ A local web editor for [iPixels LED matrices](../ipixel-control). Draw on one pa
 wall, assign and play GIFs across the wall, export artwork, or explicitly upload images and GIFs
 through the existing `ipixel-control` protocol implementation.
 
-## Screenshot
+## Screenshots and animation
+
+### GIF wall editor
 
 ![iPixel Studio editor with a vertical three-panel wall and top, center, and bottom New Year GIF assignments](docs/ipixel-studio.gif-wall.png)
+
+### Synchronized New Year playback
+
+![Screen recording of the New Year animation running inside iPixel Studio](docs/ipixel-studio.new-year-playing.gif)
+
+Recorded from the running **web interface**: **2027** appears, holds, and disappears during the shared
+**Start all GIFs** preview. No physical panel is contacted. [Open the full-resolution static
+screenshot](docs/ipixel-studio.new-year-playing.png).
 
 ## Powered by Mistral Vibe
 
@@ -281,7 +291,7 @@ sublicensing, and commercial use are permitted with the copyright and license no
 ```text
 LICENSE                 MIT License
 assets/new-year/        Bundled vertical/horizontal New Year demo GIFs
-docs/                   README screenshot
+docs/                   README screenshots and web-interface animation
 server.py               Standard-library HTTP server and ipixel-control bridge
 static/index.html       Editor, wall controls, artwork and GIF dialogs
 static/styles.css       Responsive LED-studio styling

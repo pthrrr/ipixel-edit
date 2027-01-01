@@ -84,6 +84,13 @@ const DEMO = [
         && Number(parts[0]) > previous;
     }, firstIndex);
     const laterFrames = await page.getAttribute('#panel-canvas', 'data-gif-frames');
+    // Capture the bright 2027/fireworks peak rather than the dark opening starfield.
+    await page.waitForFunction(() => {
+      const parts = document.querySelector('#panel-canvas').dataset.gifFrames?.split(',');
+      return parts && parts.length === 3 && parts.every((part) => part === parts[0])
+        && Number(parts[0]) >= 73 && Number(parts[0]) <= 75;
+    });
+    const captureFrames = await page.getAttribute('#panel-canvas', 'data-gif-frames');
     await page.screenshot({ path: '/tmp/ipixel-editor-new-year-demo-playing.png', fullPage: true });
     await page.click('#stop-preview-button');
     await page.waitForFunction(() => !document.body.classList.contains('previewing'));
@@ -97,6 +104,7 @@ const DEMO = [
       mapping: DEMO,
       firstFrames,
       laterFrames,
+      captureFrames,
       hardwareRequests: hardwareRequests.length,
       errors,
     }, null, 2));
