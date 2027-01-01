@@ -4,6 +4,13 @@ A local web editor for [iPixels LED matrices](../ipixel-control). Draw on one pa
 wall, assign and play GIFs across the wall, export artwork, or explicitly upload images and GIFs
 through the existing `ipixel-control` protocol implementation.
 
+## Origin and hardware
+
+This project was inspired and started at the [40th Chaos Communication Congress (40C3)](https://events.ccc.de/congress/2026/).
+The compatible 64×16 panel hardware can be bought at **Action**: [LED Pixel-Display, article 3217438,
+37×9 cm](https://www.action.com/de-ch/p/3217438/led-pixel-display/). Availability and product names
+vary by country and stock.
+
 ## Screenshots and animation
 
 ### GIF wall editor
